@@ -1,0 +1,37 @@
+[tool.poetry]
+name = "langgraph-langsmith"
+version = "0.1.0"
+description = ""
+authors = ["Kazi Ejajul <kejaj.777@gmail.com>"]
+readme = "README.md"
+packages = [{include = "langgraph_langsmith"}]
+
+[tool.poetry.dependencies]
+python = ">=3.10,<4.0"
+langgraph = "^1.2.1"
+langsmith = "^0.8.5"
+anthropic = "^0.104.1"
+python-dotenv = "^1.2.2"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "ruff (>=0.15.14,<0.16.0)",
+    "pytest (>=9.0.3,<10.0.0)",
+    "mypy (>=2.1.0,<3.0.0)",
+    "pre-commit (>=4.6.0,<5.0.0)"
+]
+
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

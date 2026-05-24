@@ -1,0 +1,46 @@
+# environment
+.env
+.env.local
+.venv/
+venv/
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# poetry
+# poetry.lock  ← never ignore this!
+
+# vscode
+.vscode/
+
+# pycharm
+.idea/
+
+# jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# os
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+logs/
+
+# langsmith
+langsmith_traces/
+
+# api keys (just in case)
+*.pem
+*.key
+secrets/
