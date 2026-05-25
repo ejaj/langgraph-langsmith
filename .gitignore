@@ -44,3 +44,7 @@ langsmith_traces/
 *.pem
 *.key
 secrets/
+
+email-agent/credentials.json
+email-agent/token.json
+.langgraph_api/

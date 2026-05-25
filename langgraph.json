@@ -1,0 +1,9 @@
+{
+    "dependencies": [
+        "."
+    ],
+    "graphs": {
+        "calculator": "./graphs/getting_started/quickstart.py:agent"
+    },
+    "env": ".env"
+}

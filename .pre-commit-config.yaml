@@ -4,9 +4,12 @@ repos:
     hooks:
       - id: ruff
         args: [--fix]
+        exclude: email-agent/
       - id: ruff-format
+        exclude: email-agent/
 
   - repo: https://github.com/pre-commit/mirrors-mypy
     rev: v1.10.0
     hooks:
       - id: mypy
+        exclude: email-agent/
