@@ -48,4 +48,9 @@ secrets/
 email-agent/credentials.json
 email-agent/token.json
 .langgraph_api/
-llm-augmentations/chroma_db
+llm-augmentations/chroma_db/
+company_researcher/chromadb/
+company_researcher/.chromadb/
+
+
+
