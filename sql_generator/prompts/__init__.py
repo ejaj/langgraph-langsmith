@@ -1,0 +1,1 @@
+from sql_generator.prompts.render_prompts import render_prompt as render_prompt

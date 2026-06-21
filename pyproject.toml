@@ -12,6 +12,7 @@ langgraph = "^1.2.1"
 langsmith = "^0.8.5"
 anthropic = "^0.104.1"
 python-dotenv = "^1.2.2"
+sqlparse = "^0.5.5"
 
 [build-system]
 requires = ["poetry-core"]
@@ -25,7 +26,6 @@ dev = [
     "pre-commit (>=4.6.0,<5.0.0)"
 ]
 
-
 [tool.ruff]
 line-length = 88
 
@@ -35,3 +35,6 @@ select = ["E", "F", "I", "W"]
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
+
+[tool.mypy]
+ignore_missing_imports = true
