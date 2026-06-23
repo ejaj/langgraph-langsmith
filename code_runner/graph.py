@@ -8,10 +8,14 @@ When: Entry point for the agent
 
 from langchain_core.messages import SystemMessage
 from langchain_groq import ChatGroq
-from langgraph.graph import END, START, MessagesState, StateGraph
+from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 
-from code_runner.tools.code_tools import TOOLS
+from code_runner.tools.code_tools import (
+    TOOLS,
+    CodeRunnerContext,
+    CodeRunnerState,
+)
 
 # ============================================================
 # SETUP MODEL
@@ -21,7 +25,6 @@ model = ChatGroq(
     temperature=0,
 )
 
-# bind tools to model
 model_with_tools = model.bind_tools(TOOLS)
 
 SYSTEM_MESSAGE = SystemMessage(
@@ -42,19 +45,19 @@ If code has errors, fix and try again.
 # ============================================================
 # NODES
 # ============================================================
-def llm_call(state: MessagesState) -> dict:
+def llm_call(state: CodeRunnerState) -> dict:
     """LLM decides which tool to use or gives final answer"""
     return {"messages": [model_with_tools.invoke([SYSTEM_MESSAGE] + state["messages"])]}
 
 
-# use prebuilt ToolNode - handles all tool calls automatically!
+# ToolNode with state injection!
 tool_node = ToolNode(TOOLS)
 
 
 # ============================================================
 # ROUTING
 # ============================================================
-def should_continue(state: MessagesState) -> str:
+def should_continue(state: CodeRunnerState) -> str:
     """Route to tool_node or END"""
     last_message = state["messages"][-1]
 
@@ -67,7 +70,10 @@ def should_continue(state: MessagesState) -> str:
 # ============================================================
 # BUILD GRAPH
 # ============================================================
-builder = StateGraph(MessagesState)
+builder = StateGraph(
+    CodeRunnerState,
+    context_schema=CodeRunnerContext,
+)
 
 builder.add_node("llm_call", llm_call)
 builder.add_node("tool_node", tool_node)

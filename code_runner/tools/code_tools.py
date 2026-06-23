@@ -8,16 +8,41 @@ When: Agent decides which tool to use based on task
 
 import subprocess
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
-from langchain.tools import tool
+from langchain.tools import ToolRuntime, tool
+from langgraph.graph import MessagesState
+
+
+# ============================================================
+# CUSTOM STATE
+# ============================================================
+class CodeRunnerState(MessagesState):
+    """Extended state with code runner specific fields"""
+
+    working_dir: str  # working directory for files
+    executed_files: list  # list of files executed
+
+
+# ============================================================
+# CONTEXT
+# ============================================================
+@dataclass
+class CodeRunnerContext:
+    """Run-scoped context for code runner"""
+
+    python_version: str = "3.11"
+    max_timeout: int = 10
 
 
 # ============================================================
 # TOOL 1 - RUN PYTHON CODE
 # ============================================================
 @tool
-def run_python(code: str) -> str:
+def run_python(
+    code: str, runtime: ToolRuntime[CodeRunnerContext, CodeRunnerState]
+) -> str:
     """
     Execute Python code and return the output.
 
@@ -31,8 +56,15 @@ def run_python(code: str) -> str:
         Output of the code or error message
     """
     try:
+        # get timeout from context
+        timeout = runtime.context.max_timeout
+
         # write code to temp file
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".py", delete=False) as f:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            suffix=".py",
+            delete=False,
+        ) as f:
             f.write(code)
             temp_file = f.name
 
@@ -41,7 +73,7 @@ def run_python(code: str) -> str:
             ["python", temp_file],
             capture_output=True,
             text=True,
-            timeout=10,  # 10 second timeout
+            timeout=timeout,
         )
 
         # return output or error
@@ -51,11 +83,10 @@ def run_python(code: str) -> str:
             return f"Error:\n{result.stderr}"
 
     except subprocess.TimeoutExpired:
-        return "Error: Code timed out after 10 seconds"
+        return f"Error: Code timed out after {timeout} seconds"
     except Exception as e:
         return f"Error: {str(e)}"
     finally:
-        # cleanup temp file
         Path(temp_file).unlink(missing_ok=True)
 
 
@@ -63,7 +94,11 @@ def run_python(code: str) -> str:
 # TOOL 2 - WRITE CODE TO FILE
 # ============================================================
 @tool
-def write_code(filename: str, code: str) -> str:
+def write_code(
+    filename: str,
+    code: str,
+    runtime: ToolRuntime[CodeRunnerContext, CodeRunnerState],
+) -> str:
     """
     Write Python code to a file.
 
@@ -77,9 +112,11 @@ def write_code(filename: str, code: str) -> str:
         Success or error message
     """
     try:
-        path = Path(filename)
+        # get working dir from state
+        working_dir = runtime.state.get("working_dir", ".")
+        path = Path(working_dir) / filename
         path.write_text(code)
-        return f"Code written to {filename} successfully!"
+        return f"Code written to {path} successfully!"
     except Exception as e:
         return f"Error writing file: {str(e)}"
 
@@ -88,7 +125,10 @@ def write_code(filename: str, code: str) -> str:
 # TOOL 3 - READ FILE
 # ============================================================
 @tool
-def read_file(filename: str) -> str:
+def read_file(
+    filename: str,
+    runtime: ToolRuntime[CodeRunnerContext, CodeRunnerState],
+) -> str:
     """
     Read content of a file.
 
@@ -101,7 +141,10 @@ def read_file(filename: str) -> str:
         File content or error message
     """
     try:
-        path = Path(filename)
+        # get working dir from state
+        working_dir = runtime.state.get("working_dir", ".")
+        path = Path(working_dir) / filename
+
         if not path.exists():
             return f"Error: File {filename} not found"
         return path.read_text()
